@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ตารางอาหาร สัปดาห์ 1–2 | Cut Phase</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F2ED;
+    --surface: #FFFFFF;
+    --surface2: #F0EDE7;
+    --border: #DDD9D2;
+    --text: #1A1916;
+    --text2: #6B6760;
+    --text3: #9B9890;
+    --cut: #C8401A;
+    --cut-light: #FAEAE4;
+    --protein: #1A5C8A;
+    --protein-light: #E4EFF7;
+    --carb: #6B4E1A;
+    --carb-light: #F7F0E4;
+    --fat: #3A7A4A;
+    --fat-light: #E4F2E8;
+    --kcal: #4A1A7A;
+    --kcal-light: #EFE4F7;
+    --office: #1A4A6B;
+    --office-light: #E4EEF5;
+    --home: #3A5A1A;
+    --home-light: #EBF2E4;
+    --steak: #8A1A1A;
+    --steak-light: #F5E4E4;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'IBM Plex Sans Thai', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    padding: 24px 16px 48px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  /* Header */
+  .header {
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1.5px solid var(--border);
+  }
+  .header-top { display: flex; align-items: baseline; gap: 12px; margin-bottom: 6px; }
+  .header h1 {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+  }
+  .phase-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    background: var(--cut);
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 3px;
+    letter-spacing: 0.5px;
+  }
+  .header-sub { color: var(--text2); font-size: 13px; }
+
+  /* Target bar */
+  .target-bar {
+    display: flex;
+    gap: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-top: 16px;
+  }
+  .target-item {
+    flex: 1;
+    padding: 10px 14px;
+    border-right: 1px solid var(--border);
+    text-align: center;
+  }
+  .target-item:last-child { border-right: none; }
+  .target-val {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 17px;
+    font-weight: 500;
+  }
+  .target-label { font-size: 10px; color: var(--text2); margin-top: 1px; letter-spacing: 0.3px; }
+  .tv-kcal { color: var(--kcal); }
+  .tv-p { color: var(--protein); }
+  .tv-c { color: var(--carb); }
+  .tv-f { color: var(--fat); }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    font-size: 12px;
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; color: var(--text2); }
+  .leg-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+
+  /* Day section */
+  .day-block { margin-bottom: 20px; }
+  .day-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    padding: 10px 14px;
+    border-radius: 8px 8px 0 0;
+    border: 1px solid var(--border);
+    border-bottom: none;
+  }
+  .day-header.office { background: var(--office-light); border-color: #B8CEDF; }
+  .day-header.home { background: var(--home-light); border-color: #BACED0; }
+  .day-name { font-weight: 600; font-size: 15px; }
+  .day-type {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 0.3px;
+  }
+  .dtype-office { background: var(--office); color: #fff; }
+  .dtype-home { background: var(--home); color: #fff; }
+  .dtype-steak { background: var(--steak); color: #fff; }
+  .day-kcal {
+    margin-left: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--text2);
+  }
+
+  /* Meals table */
+  .meals-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 0 0 8px 8px;
+    overflow: hidden;
+  }
+  .meals-table th {
+    background: var(--surface2);
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text2);
+    text-align: left;
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--border);
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+  }
+  .meals-table td {
+    padding: 10px 12px;
+    vertical-align: top;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .meals-table tr:last-child td { border-bottom: none; }
+  .meals-table .col-meal { width: 100px; }
+  .meals-table .col-food { width: auto; }
+  .meals-table .col-macro { width: 280px; }
+
+  .meal-label {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 3px;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+  }
+  .ml-am { background: #FFF0E8; color: #8A3010; border: 1px solid #F0C5B0; }
+  .ml-lu { background: #E8F3E8; color: #1A5A1A; border: 1px solid #B0D8B0; }
+  .ml-sn { background: #EEE8F5; color: #4A1A7A; border: 1px solid #C8B0E0; }
+  .ml-di { background: #E8EEF5; color: #1A2A5A; border: 1px solid #B0C0E0; }
+
+  .food-main { font-weight: 500; color: var(--text); margin-bottom: 2px; }
+  .food-detail { font-size: 12px; color: var(--text2); line-height: 1.4; }
+  .food-tip { font-size: 11px; color: var(--text3); margin-top: 3px; font-style: italic; }
+
+  .macro-pills { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+  .mp { 
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+  .mp-p { background: var(--protein-light); color: var(--protein); }
+  .mp-c { background: var(--carb-light); color: var(--carb); }
+  .mp-f { background: var(--fat-light); color: var(--fat); }
+  .mp-k { background: var(--kcal-light); color: var(--kcal); }
+
+  /* Day total row */
+  .day-total td {
+    background: var(--surface2);
+    font-weight: 500;
+    font-size: 12px;
+    color: var(--text2);
+    padding: 8px 12px;
+    border-top: 1.5px solid var(--border);
+  }
+  .day-total .total-macros { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  /* Note box */
+  .note-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--cut);
+    border-radius: 0 6px 6px 0;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--text2);
+    margin-bottom: 20px;
+    line-height: 1.6;
+  }
+  .note-box strong { color: var(--text); }
+
+  /* Refeed box */
+  .refeed-note {
+    background: #FFFBE8;
+    border: 1px solid #E8D88A;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    color: #4A3A0A;
+  }
+  .refeed-note strong { font-size: 14px; }
+
+  /* Week separator */
+  .week-sep {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 24px 0 20px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 0.5px;
+  }
+  .week-sep::before, .week-sep::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  @media (max-width: 600px) {
+    body { padding: 16px 12px 40px; }
+    .col-macro { width: 160px; }
+    .target-item { padding: 8px 8px; }
+    .target-val { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <h1>ตารางอาหาร 7 วัน</h1>
+    <span class="phase-tag">CUT PHASE · สัปดาห์ 1–2</span>
+  </div>
+  <div class="header-sub">ชาย 97 kg · ไขมัน 28% · เป้าหมายลดไขมัน รักษากล้ามเนื้อ · เป้า ~86 kg</div>
+  <div class="target-bar">
+    <div class="target-item"><div class="target-val tv-kcal">2,550</div><div class="target-label">kcal / วัน</div></div>
+    <div class="target-item"><div class="target-val tv-p">210g</div><div class="target-label">Protein</div></div>
+    <div class="target-item"><div class="target-val tv-c">240g</div><div class="target-label">Carbs</div></div>
+    <div class="target-item"><div class="target-val tv-f">70g</div><div class="target-label">Fat</div></div>
+    <div class="target-item"><div class="target-val" style="color:var(--cut)">−500</div><div class="target-label">Deficit kcal</div></div>
+  </div>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="leg-dot" style="background:#1A4A6B"></div>วันทำงาน (จ. พ. พฤ.)</div>
+  <div class="legend-item"><div class="leg-dot" style="background:#3A5A1A"></div>วันอยู่บ้าน (อ. ศ.–อา.)</div>
+  <div class="legend-item"><div class="leg-dot" style="background:#8A1A1A"></div>วันสเต็ก</div>
+</div>
+
+<!-- ======== จันทร์ ======== -->
+<div class="day-block">
+  <div class="day-header office">
+    <span class="day-name">จันทร์</span>
+    <span class="day-type dtype-office">ทำงาน</span>
+    <span class="day-kcal">~2,520 kcal</span>
+  </div>
+  <table class="meals-table">
+    <tr>
+      <th class="col-meal">มื้อ</th>
+      <th class="col-food">อาหาร + ปริมาณ</th>
+      <th class="col-macro">Macro</th>
+    </tr>
+    <tr>
+      <td><span class="meal-label ml-am">เช้า</span></td>
+      <td>
+        <div class="food-main">ไข่ลวก 3 ฟอง + ทูน่าในน้ำ 125g + ขนมปังโฮลวีต 4 แผ่น + มายองเนสไม่มีน้ำตาล 1 ช้อนโต๊ะ</div>
+        <div class="food-detail">เวย์โปรตีน 1 สกูป ชงกับน้ำ</div>
+        <div class="food-tip">เมนูเดิมที่กินอยู่แล้ว ไม่ต้องเปลี่ยน</div>
+      </td>
+      <td><div class="macro-pills"><span class="mp mp-p">P 83g</span><span class="mp mp-c">C 49g</span><span class="mp mp-f">F 26g</span><span class="mp mp-k">765 kcal</span></div></td>
+    </tr>
+    <tr>
+      <td><span class="meal-label ml-lu">กลางวัน</span></td>
+      <td>
+        <div class="food-main">ข้าวหน้าไก่ต้ม / ข้าวมันไก่ (ไม่เอาหนัง ไม่เอาซอส)</div>
+        <div class="food-detail">ข้าว 1.5 ทัพพี + อกไก่ 180g + ผักต้ม</div>
+        <div class="food-tip">สั่งร้านใกล้ออฟฟิศ บอก "ไม่เอาหนัง ซอสแยก"</div>
+      </td>
+      <td><div class="macro-pills"><span class="mp mp-p">P 58g</span><span class="mp mp-c">C 65g</span><span class="mp mp-f">F 6g</span><span class="mp mp-k">555 kcal</span></div></td>
+    </tr>
+    <tr>
+      <td><span class="meal-label ml-sn">หลังเลิกงาน</span></td>
+      <td>
+        <div class="food-main">เวย์โปรตีน 1 สกูป + กล้วยหอม 1 ลูก</div>
+        <div class="food-detail">กินก่อนออกกำลังกาย 30 นาที หรือหลังออก</div>
+        <div class="food-tip">ถ้าวันนี้ไม่ได้ออก ตัดกล้วยออก</div>
+      </td>
+      <td><div class="macro-pills"><span class="mp mp-p">P 25g</span><span class="mp mp-c">C 30g</span><span class="mp mp-f">F 1g</span><span class="mp mp-k">228 kcal</span></div></td>
+    </tr>
+    <tr>
+      <td><span class="meal-label ml-di">เย็น</span></td>
+      <td>
+        <div class="food-main">ปลาแซลมอนอบ 200g + ข้าวกล้อง 1 ทัพพี + สลัดผักใบเขียว</div>
+        <div class="food-detail">ปรุงรส: มะนาว + พริกไทย + กระเทียม ไม่ใช้น้ำมัน</div>
+        <div class="food-tip">Prep ข้าวกล้องทีละ 3 วัน ประหยัดเวลา</div>
+      </td>
+      <td><div class="macro-pills"><span class="mp mp-p">P 45g</span><span class="mp mp-c">C 42g</span><span class="mp mp-f">F 14g</span><span class="mp mp-k">482 kcal</span></div></td>
+    </tr>
+    <tr class="day-total">
+      <td colspan="2">รวมวันจันทร์</td>
+      <td><div class="total-macros"><span class="mp mp-p">P 211g</span><span class="mp mp-c">C 186g</span><span class="mp mp-f">F 47g</span><span class="mp mp-k">2,030 kcal</span></div></td>
+    </tr>
+  </table>
+</div>
+
+<!-- ======== อังคาร ======== -->
+<div class="day-block">
+  <div class="day-header home">
+    <span class="day-name">อังคาร</span>
+    <span class="day-type dtype-home">อยู่บ้าน</span>
+    <span class="day-type dtype-steak" style="margin-left:4px">วันสเต็ก</span>
+    <span class="day-kcal">~2,540 kcal</span>
+  </div>
+  <table class="meals-table">
+    <tr>
+      <th class="col-meal">มื้อ</th>
+      <th class="col-food">อาหาร + ปริมาณ</th>
+      <th class="col-macro">Macro</th>
+    </tr>
+    <tr>
+      <td><span class="meal-label ml-am">เช้า</span></td>
+      <td>
+        <div class="food-main">ไข่ลวก 3 ฟอง + ทูน่าในน้ำ 125g + ขนมปังโฮลวีต 4 แผ่น + มายองเนสไม่มีน้ำตาล</div>
+        <div class="food-detail">เวย์โปรตีน 1 สกูป</div>
+      </td>
+      <td><div class="macro-pills"><span class="mp mp-p">P 83g</span><span class="mp mp-c">C 49g</span><span class="mp mp-f">F 26g</span><span class="mp mp-k">765 kcal</span></div></td>
+    </tr>
+    <tr>
+      <td><span class="meal-label ml-lu">กลางวัน</span></td>
+      <td>
+        <div class="food-main">ข้าวกล้อง 1.5 ทัพพี + อกไก่ต้มฉีก 180g + ผักนึ่ง</div>
+        <div class="food-detail">ทำเองที่บ้าน ปรุงด้วยซอสถั่วเหลืองน้อย + กระเทียม</div>
+      </td>
+      <td><div class="macro-pills"><span class="mp mp-p">P 60g</span><span class="mp mp-c">C 62g</span><span class="mp mp-f">F 5g</span><span class="mp mp-k">545 kcal</span></div></td>
+    </tr>
+    <tr>
+      <td><span class="meal-label ml-di">เย็น · สเต็ก</span></td>
+      <td>
+        <div class="food-main">สเต็กเนื้อวัว 220–250g (ย่าง medium-rare) + มันฝรั่งอบ 150g + บร็อคโคลี่นึ่ง</div>
+        <div class="food-detail">น้ำมัน 1 ช้อนชา ปรุงรส: เกลือ + พริกไทยดำ + โรสแมรี่<br>ไม่ใช้ซอสครีม / ซอสมะเขือเทศหวาน</div>
+        <div class="food-tip">เนื้อ 220g หลังสุก ≈ 185g / เนื้อ Sirloin หรือ Tenderloin ไขมันน้อยกว่า Ribeye</div>
+      </td>
+      <td><div class="macro-pills"><span class="mp mp-p">P 60g</span><span class="mp mp-c">C 28g</span><span class="mp mp-f">F 18g</span><span class="mp mp-k">520 kcal</span></div></td>
+    </tr>
+    <tr class="day-total">
+      <td colspan="2">รวมวันอังคาร</td>
+      <td><div class="total-macros"><span class="mp mp-p">P 203g</span><span class="mp mp-c">C 139g</span><span class="mp mp-f">F 49g</span><span class="mp mp-k">1,830 kcal</span></div></td>
+    </tr>
+  </table>
+</div>
+
+<div class="note-box">วันสเต็กแคลรวมต่ำกว่าเป้า ~700 kcal ไม่ต้องกังวลครับ เพราะเนื้อสเต็กไม่มี carb เสริม ถ้าอยากชดเชย เพิ่มข้าวกล้อง 0.5–1 ทัพพีมื้อกลางวัน หรือกล้วย 1 ลูกระหว่างวัน</div>
+
+<!-- ======== พุธ ======== -->
+<div class="day-block">
+  <div class="day-header office">
+    <span class="day-name">พุธ</span>
+    <span class="day-type dtype-office">ทำงาน</span>
+    <span class="day-kcal">~2,500 kcal</span>
+  </div>
+  <table class="meals-table">
+    <tr>
+      <th class="col-meal">มื้อ</th>
+      <th class="col-food">อาหาร + ปริมาณ</th>
+      <th class="col-macro">Macro</th>
+    </tr>
+    <tr>
+      <td><span class="meal-label ml-am">เช้า</span></td>
+      <td>
+        <div class="food-main">ไข่ลวก 3 ฟอง + ทูน่าในน้ำ 125g + ขนมปังโฮลวีต 4 แผ่น + มายองเนสไม่มีน้ำตาล</div>
+        <div class="food-detail">เวย์โปรตีน 1 สกูป</div>
+      </td>
+      <td><div class="macro-pills"><span class="mp mp-p">P 83g</span><span class="mp mp-c">C 49g</span><span class="mp mp-f">F 26g</span><span class="mp mp-k">765 kcal</span></div></td>
+    </tr>
+    <tr>
+      <td><span class="meal-label ml-lu">กลางวัน</span></td>
+      <td>
+        <div class="food-main">ก๋วยเตี๋ยวต้มยำน้ำใส + ไก่ + ไข่</div>
+        <div class="food-detail">เส้นเล็กหรือวุ้นเส้น 1 ที่ + อกไก่เพิ่ม + ไข่ต้ม 1 ฟอง<br>บอกร้านว่า "น้ำน้อย ไม่หวาน เพิ่มไก่"</div>
+        <div class="food-tip">สลับจากมื้อจันทร์เพื่อไม่เบื่อ</div>
+      </td>
+      <td><div class="macro-pills"><span class="mp mp-p">P 52g</span><span class="mp mp-c">C 58g</span><span class="mp mp-f">F 8g</span><span class="mp mp-k">520 kcal</span></div></td>
+    </tr>
+    <tr>
+      <td><span class="meal-label ml-sn">บ่าย</span></td>
+      <td>
+        <div class="food-main">กรีกโยเกิร์ตไขมันต่ำ 150g + ถั่วอบ 20g</div>
+        <div class="food-detail">ระหว่างทำงาน / ก่อนออกกำลังกายตอนเย็น</div>
+      </td>
+      <td><div class="macro-pills"><span class="mp mp-p">P 18g</span><span class="mp mp-c">C 12g</span><span class="mp mp-f">F 7g</span><span class="mp mp-k">185 kcal</span></div></td>
+    </tr>
+    <tr>
+      <td><span class="meal-label ml-di">เย็น</span></td>
+      <td>
+        <div class="food-main">อกไก่ย่าง 200g + ข้าวกล้อง 1.5 ทัพพี + ผักต้ม / ผัดน้ำมันน้อย</div>
+        <div class="food-detail">ปรุง: ซีอิ๊วขาว + กระเทียม + น้ำมัน 1 ช้อนชา</div>
+      </td>
+      <td><div class="macro-pills"><span class="mp mp-p">P 58g</span><span class="mp mp-c">C 65g</span><span class="mp mp-f">F 6g</span><span class="mp mp-k">555 kcal</span></div></td>
+    </tr>
+    <tr class="day-total">
+      <td colspan="2">รวมวันพุธ</td>
+      <td><div class="total-macros"><span class="mp mp-p">P 211g</span><span class="mp mp-c">C 184g</span><span class="mp mp-f">F 47g</span><span class="mp mp-k">2,025 kcal</span></div></td>
+    </tr>
+  </table>
+</div>
+
+<!-- ======== พฤหัส ======== -->
+<div class="day-block">
+  <div class="day-header office">
+    <span class="day-name">พฤหัสบดี</span>
+    <span class="day-type dtype-office">ทำงาน</span>
+    <span class="day-kcal">~2,510 kcal</span>
+  </div>
+  <table class="meals-table">
+    <tr>
+      <th class="col-meal">มื้อ</th>
+      <th class="col-food">อาหาร + ปริมาณ</th>
+      <th class="col-macro">Macro</th>
+    </tr>
+    <tr>
+      <td><span class="meal-label ml-am">เช้า</span></td>
+      <td>
+        <div class="food-main">ไข่ลวก 3 ฟอง + ทูน่าในน้ำ 125g + ขนมปังโฮลวีต 4 แผ่น + มายองเนสไม่มีน้ำตาล</div>
+        <div class="food-detail">เวย์โปรตีน 1 สกูป</div>
+      </td>
+      <td><div class="macro-pills"><span class="mp mp-p">P 83g</span><span class="mp mp-c">C 49g</span><span class="mp mp-f">F 26g</span><span class="mp mp-k">765 kcal</span></div></td>
+    </tr>
+    <tr>
+      <td><span class="meal-label ml-lu">กลางวัน</span></td>
+      <td>
+        <div class="food-main">ส้มตำ (ไม่หวาน ไม่หลาย) + ไก่ย่าง 200g</div>
+        <div class="food-detail">ข้าวเหนียว 1 ปั้น (ถ้าต้องการ carb เพิ่ม)<br>บอก "ไม่เติมน้ำตาล ปลาร้าน้อย"</div>
+        <div class="food-tip">ส้มตำมีโซเดียมสูง ดื่มน้ำเพิ่มวันนี้</div>
+      </td>
+      <td><div class="macro-pills"><span class="mp mp-p">P 52g</span><span class="mp mp-c">C 45g</span><span class="mp mp-f">F 6g</span><span class="mp mp-k">445 kcal</span></div></td>
+    </tr>
+    <tr>
+      <td><span class="meal-label ml-sn">บ่าย</span></td>
+      <td>
+        <div class="food-main">ไข่ต้ม 2 ฟอง + นมไขมัน 0% 250ml</div>
+        <div class="food-detail">ของว่างออฟฟิศ พกไปได้ง่าย</div>
+      </td>
+      <td><div class="macro-pills"><span class="mp mp-p">P 22g</span><span class="mp mp-c">C 12g</span><span class="mp mp-f">F 10g</span><span class="mp mp-k">230 kcal</span></div></td>
+    </tr>
+    <tr>
+      <td><span class="meal-label ml-di">เย็น</span></td>
+      <td>
+        <div class="food-main">ปลานิลนึ่งมะนาว 250g + ข้าวกล้อง 1 ทัพพี + ผักต้ม</div>
+        <div class="food-detail">ปลานิลราคาถูก protein สูง ไขมันต่ำ</div>
+      </td>
+      <td><div class="macro-pills"><span class="mp mp-p">P 52g</span><span class="mp mp-c">C 42g</span><span class="mp mp-f">F 5g</span><span class="mp mp-k">425 kcal</span></div></td>
+    </tr>
+    <tr class="day-total">
+      <td colspan="2">รวมวันพฤหัส</td>
+      <td><div class="total-macros"><span class="mp mp-p">P 209g</span><span class="mp mp-c">C 148g</span><span class="mp mp-f">F 47g</span><span class="mp mp-k">1,865 kcal</span></div></td>
+    </tr>
+  </table>
+</div>
+
+<!-- ======== ศุกร์ ======== -->
+<div class="day-block">
+  <div class="day-header home">
+    <span class="day-name">ศุกร์</span>
+    <span class="day-type dtype-home">อยู่บ้าน</span>
+    <span class="day-type dtype-steak" style="margin-left:4px">วันสเต็ก</span>
+    <span class="day-kcal">~2,530 kcal</span>
+  </div>
+  <table class="meals-table">
+    <tr>
+      <th class="col-meal">มื้อ</th>
+      <th class="col-food">อาหาร + ปริมาณ</th>
+      <th class="col-macro">Macro</th>
+    </tr>
+    <tr>
+      <td><span class="meal-label ml-am">เช้า</span></td>
+      <td>
+        <div class="food-main">ไข่ลวก 3 ฟอง + ทูน่าในน้ำ 125g + ขนมปังโฮลวีต 4 แผ่น + มายองเนสไม่มีน้ำตาล</div>
+        <div class="food-detail">เวย์โปรตีน 1 สกูป</div>
+      </td>
+      <td><div class="macro-pills"><span class="mp mp-p">P 83g</span><span class="mp mp-c">C 49g</span><span class="mp mp-f">F 26g</span><span class="mp mp-k">765 kcal</span></div></td>
+    </tr>
+    <tr>
+      <td><span class="meal-label ml-lu">กลางวัน</span></td>
+      <td>
+        <div class="food-main">ซุปไก่ใส่ผัก + ข้าวกล้อง 1.5 ทัพพี</div>
+        <div class="food-detail">อกไก่ 150g + แครอท + มันฝรั่ง + หอม + ขึ้นฉ่าย<br>ต้มเองที่บ้าน ง่าย เก็บได้ 3 วัน</div>
+      </td>
+      <td><div class="macro-pills"><span class="mp mp-p">P 48g</span><span class="mp mp-c">C 65g</span><span class="mp mp-f">F 5g</span><span class="mp mp-k">490 kcal</span></div></td>
+    </tr>
+    <tr>
+      <td><span class="meal-label ml-di">เย็น · สเต็ก</span></td>
+      <td>
+        <div class="food-main">สเต็กเนื้อวัว 250g + ไข่ดาว 1 ฟอง + สลัดผักใบเขียว + มะเขือเทศ</div>
+        <div class="food-detail">น้ำมัน 1 ช้อนชา สำหรับทอดไข่<br>น้ำสลัดมะนาว + น้ำมันมะกอก 1 ช้อนชา</div>
+        <div class="food-tip">วันนี้ไม่มีข้าว ใช้ไข่ + สลัดแทน carb เพื่อให้ macro สมดุล</div>
+      </td>
+      <td><div class="macro-pills"><span class="mp mp-p">P 70g</span><span class="mp mp-c">C 8g</span><span class="mp mp-f">F 22g</span><span class="mp mp-k">510 kcal</span></div></td>
+    </tr>
+    <tr class="day-total">
+      <td colspan="2">รวมวันศุกร์</td>
+      <td><div class="total-macros"><span class="mp mp-p">P 201g</span><span class="mp mp-c">C 122g</span><span class="mp mp-f">F 53g</span><span class="mp mp-k">1,765 kcal</span></div></td>
+    </tr>
+  </table>
+</div>
+
+<!-- Refeed -->
+<div class="refeed-note">
+  <strong>วันเสาร์ = Refeed Day (แนะนำ)</strong><br>
+  เพิ่มแคลเป็น ~3,050 kcal โดยเพิ่ม carbs ที่มื้อกลางวันและเย็น เช่น ข้าว 2–2.5 ทัพพี + ผลไม้ 1–2 มื้อ Protein และ Fat เท่าเดิม ไม่ใช่ cheat day แบบไม่จำกัด แต่เพิ่ม carb อย่างมีแผน
+</div>
+
+<!-- ======== เสาร์ ======== -->
+<div class="day-block">
+  <div class="day-header home">
+    <span class="day-name">เสาร์</span>
+    <span class="day-type dtype-home">อยู่บ้าน</span>
+    <span class="day-type" style="background:#8A6A10; color:#fff; font-size:11px; padding:2px 8px; border-radius:3px; font-family:monospace; margin-left:4px;">REFEED</span>
+    <span class="day-kcal">~3,050 kcal</span>
+  </div>
+  <table class="meals-table">
+    <tr>
+      <th class="col-meal">มื้อ</th>
+      <th class="col-food">อาหาร + ปริมาณ</th>
+      <th class="col-macro">Macro</th>
+    </tr>
+    <tr>
+      <td><span class="meal-label ml-am">เช้า</span></td>
+      <td>
+        <div class="food-main">ไข่ลวก 3 ฟอง + ทูน่าในน้ำ 125g + ขนมปังโฮลวีต 4 แผ่น + มายองเนสไม่มีน้ำตาล</div>
+        <div class="food-detail">เวย์โปรตีน 1 สกูป + กล้วยหอม 1 ลูก (เพิ่ม refeed)</div>
+      </td>
+      <td><div class="macro-pills"><span class="mp mp-p">P 84g</span><span class="mp mp-c">C 76g</span><span class="mp mp-f">F 26g</span><span class="mp mp-k">868 kcal</span></div></td>
+    </tr>
+    <tr>
+      <td><span class="meal-label ml-lu">กลางวัน</span></td>
+      <td>
+        <div class="food-main">ข้าวกล้อง 2.5 ทัพพี + อกไก่ย่าง 200g + ผักหลายชนิด</div>
+        <div class="food-detail">เพิ่ม carb จากข้าว เป็นส่วนหลักของ refeed</div>
+      </td>
+      <td><div class="macro-pills"><span class="mp mp-p">P 60g</span><span class="mp mp-c">C 105g</span><span class="mp mp-f">F 5g</span><span class="mp mp-k">720 kcal</span></div></td>
+    </tr>
+    <tr>
+      <td><span class="meal-label ml-sn">บ่าย</span></td>
+      <td>
+        <div class="food-main">ผลไม้รวม 200g (มะม่วง / สับปะรด / แตงโม) + กรีกโยเกิร์ต 150g</div>
+        <div class="food-detail">carb จากผลไม้ธรรมชาติ เติม glycogen</div>
+      </td>
+      <td><div class="macro-pills"><span class="mp mp-p">P 17g</span><span class="mp mp-c">C 48g</span><span class="mp mp-f">F 3g</span><span class="mp mp-k">290 kcal</span></div></td>
+    </tr>
+    <tr>
+      <td><span class="meal-label ml-di">เย็น</span></td>
+      <td>
+        <div class="food-main">ปลาแซลมอนอบ 200g + ข้าวกล้อง 2 ทัพพี + ผักต้ม</div>
+        <div class="food-detail">ยังคง protein สูง เพิ่มแค่ carb ไม่เพิ่ม fat</div>
+      </td>
+      <td><div class="macro-pills"><span class="mp mp-p">P 47g</span><span class="mp mp-c">C 82g</span><span class="mp mp-f">F 14g</span><span class="mp mp-k">638 kcal</span></div></td>
+    </tr>
+    <tr class="day-total">
+      <td colspan="2">รวมวันเสาร์ (Refeed)</td>
+      <td><div class="total-macros"><span class="mp mp-p">P 208g</span><span class="mp mp-c">C 311g</span><span class="mp mp-f">F 48g</span><span class="mp mp-k">2,516 kcal</span></div></td>
+    </tr>
+  </table>
+</div>
+
+<!-- ======== อาทิตย์ ======== -->
+<div class="day-block">
+  <div class="day-header home">
+    <span class="day-name">อาทิตย์</span>
+    <span class="day-type dtype-home">อยู่บ้าน</span>
+    <span class="day-kcal">~2,530 kcal</span>
+  </div>
+  <table class="meals-table">
+    <tr>
+      <th class="col-meal">มื้อ</th>
+      <th class="col-food">อาหาร + ปริมาณ</th>
+      <th class="col-macro">Macro</th>
+    </tr>
+    <tr>
+      <td><span class="meal-label ml-am">เช้า</span></td>
+      <td>
+        <div class="food-main">ไข่ลวก 3 ฟอง + ทูน่าในน้ำ 125g + ขนมปังโฮลวีต 4 แผ่น + มายองเนสไม่มีน้ำตาล</div>
+        <div class="food-detail">เวย์โปรตีน 1 สกูป</div>
+      </td>
+      <td><div class="macro-pills"><span class="mp mp-p">P 83g</span><span class="mp mp-c">C 49g</span><span class="mp mp-f">F 26g</span><span class="mp mp-k">765 kcal</span></div></td>
+    </tr>
+    <tr>
+      <td><span class="meal-label ml-lu">กลางวัน</span></td>
+      <td>
+        <div class="food-main">หมูอกย่าง 200g + ข้าวกล้อง 1.5 ทัพพี + ผักสด</div>
+        <div class="food-detail">หมักด้วย: ซีอิ๊ว + กระเทียม + พริกไทย + น้ำมันน้อยมาก</div>
+        <div class="food-tip">สลับเนื้อสัตว์จากไก่เพื่อไม่เบื่อ</div>
+      </td>
+      <td><div class="macro-pills"><span class="mp mp-p">P 55g</span><span class="mp mp-c">C 62g</span><span class="mp mp-f">F 8g</span><span class="mp mp-k">545 kcal</span></div></td>
+    </tr>
+    <tr>
+      <td><span class="meal-label ml-sn">บ่าย</span></td>
+      <td>
+        <div class="food-main">เวย์โปรตีน 1 สกูป + กล้วยหอม 1 ลูก</div>
+        <div class="food-detail">หลังออกกำลังกาย (ถ้าวันนี้ออก)</div>
+      </td>
+      <td><div class="macro-pills"><span class="mp mp-p">P 25g</span><span class="mp mp-c">C 30g</span><span class="mp mp-f">F 1g</span><span class="mp mp-k">228 kcal</span></div></td>
+    </tr>
+    <tr>
+      <td><span class="meal-label ml-di">เย็น</span></td>
+      <td>
+        <div class="food-main">ต้มจืดเต้าหู้ไข่ + อกไก่ 150g + ข้าวกล้อง 1 ทัพพี</div>
+        <div class="food-detail">ซุปใส ไม่มีน้ำมัน ปรุงรสเบา</div>
+        <div class="food-tip">มื้อเย็นเบาก่อนต้นสัปดาห์ใหม่</div>
+      </td>
+      <td><div class="macro-pills"><span class="mp mp-p">P 48g</span><span class="mp mp-c">C 48g</span><span class="mp mp-f">F 6g</span><span class="mp mp-k">440 kcal</span></div></td>
+    </tr>
+    <tr class="day-total">
+      <td colspan="2">รวมวันอาทิตย์</td>
+      <td><div class="total-macros"><span class="mp mp-p">P 211g</span><span class="mp mp-c">C 189g</span><span class="mp mp-f">F 41g</span><span class="mp mp-k">1,978 kcal</span></div></td>
+    </tr>
+  </table>
+</div>
+
+<!-- Week 2 separator -->
+<div class="week-sep">สัปดาห์ที่ 2 · ทำซ้ำตารางเดิม พร้อมสลับเมนู</div>
+
+<div class="note-box">
+  <strong>สัปดาห์ที่ 2:</strong> ใช้ตารางเดิมทั้งหมด แต่ <strong>สลับเนื้อสัตว์</strong> ได้เลยครับ เช่น จันทร์เปลี่ยนจากปลาแซลมอนเป็นปลานิล พุธเปลี่ยนจากก๋วยเตี๋ยวเป็นข้าวต้มปลา พฤหัสเปลี่ยนจากส้มตำไก่เป็นลาบไก่น้อยน้ำมัน เพื่อไม่ให้เบื่อ <strong>วันสเต็กยังอยู่ที่อังคารและศุกร์</strong> เหมือนเดิม และ <strong>Refeed ยังอยู่วันเสาร์</strong>
+</div>
+
+</body>
+</html>
